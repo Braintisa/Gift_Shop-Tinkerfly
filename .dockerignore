@@ -1,0 +1,14 @@
+.git
+.gitignore
+.next
+node_modules
+dist
+dist-ssr
+.env
+.env.*
+.deploy-token
+.vscode
+.idea
+*.log
+npm-debug.log*
+src/generated/prisma
