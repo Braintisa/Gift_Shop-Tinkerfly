@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Snowflake } from "lucide-react";
 
 const CURSOR_RADIUS = 130;
 const EDGE = 18;
@@ -177,9 +178,10 @@ export default function StorefrontSnow() {
       )}
       <button
         type="button"
-        className="fixed bottom-20 left-3 z-40 min-h-9 rounded-full border border-border bg-background px-3 text-xs font-medium text-foreground shadow-sm hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary motion-reduce:hidden md:bottom-8 md:left-16"
+        className="storefront-snow-toggle fixed z-40 inline-flex min-h-7 items-center gap-1 rounded-full px-2 text-[11px] font-medium text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:hidden"
         onClick={() => setShowSnow((visible) => !visible)}
       >
+        <Snowflake size={11} aria-hidden="true" />
         {showSnow ? "Hide snow" : "Show snow"}
       </button>
     </>
