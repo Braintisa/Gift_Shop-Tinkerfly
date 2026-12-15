@@ -8,11 +8,14 @@ import { getPublicSettings } from "@/lib/site-settings";
 import StorefrontHome from "./storefront-home";
 
 export const dynamic = "force-dynamic";
-export const metadata = storefrontMetadata({
-  title: "Flower Shop in Sri Lanka & Bouquet Delivery",
-  description: "Shop roses, flower bouquets, and custom gift bouquets from Tinkerfly in Kalutara. Order on WhatsApp for islandwide delivery across Sri Lanka.",
-  path: "/",
-});
+export const metadata = {
+  ...storefrontMetadata({
+    title: "Flower Shop in Sri Lanka & Bouquet Delivery",
+    description: "Shop roses, flower bouquets, and custom gift bouquets from Tinkerfly in Kalutara. Order on WhatsApp for islandwide delivery across Sri Lanka.",
+    path: "/",
+  }),
+  title: { absolute: "Tinkerfly" },
+};
 
 export default async function HomePage({ searchParams }: { searchParams: Promise<{ product?: string | string[] }> }) {
   const queryClient = new QueryClient();

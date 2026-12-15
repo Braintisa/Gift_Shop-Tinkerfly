@@ -26,8 +26,7 @@ const WhyChoose = () => (
         transition={{ duration: 0.7, ease }}
         className="text-center mb-16"
       >
-        <p className="text-sm font-medium tracking-[0.25em] uppercase mb-4"
-          style={{ color: "hsl(var(--brand-gold-soft))" }}>Our Promise</p>
+        <p className="mb-4 text-sm font-medium uppercase tracking-[0.25em] text-brand-gold-muted">Our Promise</p>
         <h2 className="text-3xl sm:text-4xl font-display font-bold mb-2 heading-accent">Why Choose Tinkerfly</h2>
         <p className="text-white/50 max-w-xl mx-auto mt-4">Thoughtful presentation and refined quality in every arrangement we create.</p>
       </motion.div>
