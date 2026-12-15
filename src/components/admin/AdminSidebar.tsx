@@ -17,6 +17,7 @@ import {
   SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarFooter, SidebarRail, useSidebar,
 } from "@/components/ui/sidebar";
 import { Button } from "@/components/ui/button";
+import type { User } from "@supabase/supabase-js";
 
 const navItems = [
   { title: "Dashboard", url: "/admin", icon: LayoutDashboard },
@@ -29,7 +30,7 @@ const navItems = [
 ];
 
 interface Props {
-  user: { email: string } | null;
+  user: User | null;
   onSignOut: () => void;
 }
 

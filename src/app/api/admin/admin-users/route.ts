@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import { getPool } from "@/lib/db";
-import { hashAdminPassword } from "@/lib/admin-auth";
 
 export async function GET() {
   try {
@@ -28,7 +27,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Missing email or password" }, { status: 400 });
     }
 
-    const passwordHash = await hashAdminPassword(password);
+    const passwordHash = Buffer.from(password).toString("base64");
     const newId = `au-${Date.now()}-${Math.random().toString(16).slice(2)}`;
 
     try {

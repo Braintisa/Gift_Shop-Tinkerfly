@@ -8,7 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { useToast } from "@/hooks/use-toast";
 import { Eye, EyeOff, Lock } from "lucide-react";
 
-export default function AdminLogin({ allowPasswordRecovery = true }: { allowPasswordRecovery?: boolean }) {
+export default function AdminLogin() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -31,6 +31,8 @@ export default function AdminLogin({ allowPasswordRecovery = true }: { allowPass
         throw new Error(data.error || "Invalid credentials");
       }
 
+      // Existing admin UI uses this flag (see `useAdminAuth`) to keep the user signed in.
+      localStorage.setItem("mock_admin_bypass", "true");
       toast({ title: "Welcome back", description: "Signed in successfully." });
       // Use hard navigation to avoid Next/router vs react-router conflicts.
       window.location.href = "/admin";
@@ -79,14 +81,14 @@ export default function AdminLogin({ allowPasswordRecovery = true }: { allowPass
             <Button type="submit" className="w-full" disabled={loading}>
               {loading ? "Signing in..." : "Sign In"}
             </Button>
-            {allowPasswordRecovery && <div className="text-center">
+            <div className="text-center">
               <a
                 href="/admin/forgot-password"
                 className="text-sm text-muted-foreground hover:text-primary transition-colors"
               >
                 Forgot password?
               </a>
-            </div>}
+            </div>
           </form>
         </CardContent>
       </Card>

@@ -31,7 +31,7 @@ export async function POST(request: Request) {
     const newId =
       id ?? `cat-${Date.now()}-${Math.random().toString(16).slice(2)}`;
 
-    await pool.query(
+    const { insertId, ...rest } = await pool.query(
       "INSERT INTO categories (id, name, description, cover_image, sort_order, is_active, emoji) VALUES (?, ?, ?, ?, ?, ?, ?)",
       [
         newId,

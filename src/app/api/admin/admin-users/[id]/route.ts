@@ -1,13 +1,16 @@
 import { NextResponse } from "next/server";
 import { getPool } from "@/lib/db";
-import { hashAdminPassword } from "@/lib/admin-auth";
 
 export async function DELETE(
-  _request: Request,
-  { params }: { params: Promise<{ id: string }> }
+  request: Request,
+  context: { params: { id?: string } }
 ) {
   try {
-    const { id: derivedId } = await params;
+    const { params } = context;
+    const derivedId =
+      params?.id ??
+      new URL(request.url).pathname.split("/").filter(Boolean).pop() ??
+      "";
     const pool = getPool();
     const [result] = await pool.query("DELETE FROM admin_users WHERE id = ?", [derivedId]);
     const affectedRows = (result as any)?.affectedRows ?? 0;
@@ -22,10 +25,14 @@ export async function DELETE(
 
 export async function PATCH(
   request: Request,
-  { params }: { params: Promise<{ id: string }> }
+  context: { params: { id?: string } }
 ) {
   try {
-    const { id: derivedId } = await params;
+    const { params } = context;
+    const derivedId =
+      params?.id ??
+      new URL(request.url).pathname.split("/").filter(Boolean).pop() ??
+      "";
     const pool = getPool();
     const body = await request.json();
     const passwordRaw = body?.password;
@@ -35,7 +42,7 @@ export async function PATCH(
       return NextResponse.json({ error: "Password is required" }, { status: 400 });
     }
 
-    const passwordHash = await hashAdminPassword(password);
+    const passwordHash = Buffer.from(password).toString("base64");
     const [result] = await pool.query(
       "UPDATE admin_users SET password_hash = ? WHERE id = ?",
       [passwordHash, derivedId]

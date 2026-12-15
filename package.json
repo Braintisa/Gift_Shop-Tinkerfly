@@ -9,8 +9,6 @@
     "start": "next start",
     "lint": "eslint .",
     "test": "vitest run",
-    "db:import": "node scripts/import-local-data.mjs",
-    "db:admin-reset": "node scripts/reset-local-admin.mjs",
     "test:watch": "vitest"
   },
   "dependencies": {

@@ -10,7 +10,6 @@ export const metadata: Metadata = {
 };
 
 export default function AdminLoginPage() {
-  const isLocalDatabase = process.env.NODE_ENV === "development" && !process.env.DATABASE_URL;
-  return <AdminLogin allowPasswordRecovery={!isLocalDatabase} />;
+  return <AdminLogin />;
 }
 

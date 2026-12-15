@@ -4,11 +4,7 @@ const nextConfig = {
   // Resolve canonical URLs and not-found results before sending catalog HTML.
   htmlLimitedBots: /.*/,
   async redirects() {
-    return [
-      { source: "/Index", destination: "/", permanent: true },
-      { source: "/AdminLogin", destination: "/admin/login", permanent: true },
-      { source: "/AdminForgotPassword", destination: "/admin/forgot-password", permanent: true },
-    ];
+    return [{ source: "/Index", destination: "/", permanent: true }];
   },
   async headers() {
     const noindex = [{ key: "X-Robots-Tag", value: "noindex, nofollow" }];
