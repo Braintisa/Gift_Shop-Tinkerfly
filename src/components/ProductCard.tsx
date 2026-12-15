@@ -10,11 +10,13 @@ import {
 } from "@/lib/constants";
 import heroBouquet from "@/assets/hero-bouquet.jpg";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
+import StorefrontPhoto from "@/components/StorefrontPhoto";
 
 interface ProductCardProps {
   product: Product;
   index: number;
   whatsappNumber?: string;
+  imageSizes?: string;
 }
 
 const badgeClass: Record<string, string> = {
@@ -25,7 +27,7 @@ const badgeClass: Record<string, string> = {
 
 const ease: [number, number, number, number] = [0.23, 1, 0.32, 1];
 
-const ProductCard = ({ product, index, whatsappNumber }: ProductCardProps) => {
+const ProductCard = ({ product, index, whatsappNumber, imageSizes = "(min-width: 1440px) 330px, (min-width: 1280px) 25vw, (min-width: 768px) 33vw, 50vw" }: ProductCardProps) => {
   const [modalOpen, setModalOpen] = useState(false);
   const [imgIdx, setImgIdx] = useState(0);
   const [isZoomed, setIsZoomed] = useState(false);
@@ -56,7 +58,7 @@ const ProductCard = ({ product, index, whatsappNumber }: ProductCardProps) => {
     return fallback ? [fallback] : [];
   })();
 
-  const productUrl = `${SITE_URL}/?product=${encodeURIComponent(product.id)}`;
+  const productUrl = `${SITE_URL}${product.href ?? `/?product=${encodeURIComponent(product.id)}`}`;
 
   const orderLink = whatsappNumber
     ? getWhatsAppOrderLinkWithNumber(
@@ -83,17 +85,22 @@ const ProductCard = ({ product, index, whatsappNumber }: ProductCardProps) => {
 
         <div className="relative overflow-hidden aspect-[4/5]" style={{ borderRadius: "18px 18px 0 0" }}>
           <div className="absolute inset-0 bg-gradient-to-br from-brand-mint-light/20 via-background/60 to-brand-gold-light/20 z-0" />
-          <img
-            src={images[0]}
-            alt={product.name}
-            loading="lazy"
-            className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05] relative z-10"
-          />
+          {product.href ? (
+            <StorefrontPhoto
+              src={typeof images[0] === "string" ? images[0] : undefined} alt={product.name}
+              width={480} height={600} sizes={imageSizes} loading="lazy"
+              className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05] relative z-10"
+            />
+          ) : (
+            <img src={images[0]} alt={product.name} loading="lazy" className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05] relative z-10" />
+          )}
           <div className="absolute inset-0 bg-gradient-to-t from-foreground/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 z-20" />
         </div>
 
         <div className="p-3 sm:p-5 flex flex-col gap-1">
-          <h3 className="font-display font-semibold text-xs sm:text-base text-card-foreground line-clamp-1">{product.name}</h3>
+          <h3 className="font-display font-semibold text-xs sm:text-base text-card-foreground line-clamp-1">
+            {product.href ? <a href={product.href} className="hover:underline" onClick={(event) => event.stopPropagation()}>{product.name}</a> : product.name}
+          </h3>
           <p className="text-[10px] sm:text-xs text-muted-foreground line-clamp-1">{product.description}</p>
           <p className="text-sm sm:text-lg font-semibold text-muted-foreground mt-1">Rs. {product.price.toLocaleString()}</p>
 

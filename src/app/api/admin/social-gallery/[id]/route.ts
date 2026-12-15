@@ -3,12 +3,12 @@ import { getPool } from "@/lib/db";
 
 export async function DELETE(
   request: Request,
-  context: { params?: { id?: string } }
+  context: { params: Promise<{ id: string }> }
 ) {
   try {
     const pool = getPool();
     const derivedId =
-      context?.params?.id ??
+      (await context.params).id ??
       new URL(request.url).pathname.split("/").filter(Boolean).pop() ??
       "";
 
@@ -33,12 +33,12 @@ export async function DELETE(
 
 export async function PATCH(
   request: Request,
-  context: { params?: { id?: string } }
+  context: { params: Promise<{ id: string }> }
 ) {
   try {
     const pool = getPool();
     const derivedId =
-      context?.params?.id ??
+      (await context.params).id ??
       new URL(request.url).pathname.split("/").filter(Boolean).pop() ??
       "";
     if (!derivedId) {
@@ -82,12 +82,12 @@ export async function PATCH(
 
 export async function PUT(
   request: Request,
-  context: { params?: { id?: string } }
+  context: { params: Promise<{ id: string }> }
 ) {
   try {
     const pool = getPool();
     const derivedId =
-      context?.params?.id ??
+      (await context.params).id ??
       new URL(request.url).pathname.split("/").filter(Boolean).pop() ??
       "";
     if (!derivedId) {

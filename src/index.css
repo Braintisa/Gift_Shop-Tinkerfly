@@ -4,6 +4,61 @@
 @tailwind components;
 @tailwind utilities;
 
+#hero .hero-tagline {
+  color: #842e3c;
+}
+
+.dark #hero .hero-tagline {
+  color: #e396a3;
+}
+
+header.storefront-header {
+  background-image: radial-gradient(ellipse 55% 140% at 12% 0%, hsl(var(--seasonal-cranberry) / 0.085), transparent 76%);
+}
+
+.storefront-menu {
+  border: 1px solid hsl(var(--brand-gold-muted) / 0.25);
+  background: hsl(var(--card) / 0.78);
+  box-shadow: 0 3px 12px hsl(var(--foreground) / 0.04);
+}
+
+.storefront-menu-item {
+  display: inline-flex;
+  min-height: 2.5rem;
+  align-items: center;
+  gap: 0.25rem;
+  padding-inline: clamp(0.6rem, 1.2vw, 1rem);
+  border-radius: 9999px;
+  color: hsl(var(--foreground) / 0.88);
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+.storefront-menu-item:hover,
+.storefront-menu-item:focus-visible,
+.storefront-menu-item[aria-expanded="true"] {
+  background-color: hsl(var(--seasonal-cranberry) / 0.13);
+  color: hsl(var(--foreground));
+}
+
+.storefront-menu-item:focus-visible {
+  outline: 1px solid hsl(var(--seasonal-cranberry) / 0.85);
+  outline-offset: -1px;
+}
+
+.storefront-menu [aria-current="location"] {
+  background-color: hsl(var(--seasonal-cranberry) / 0.12);
+  box-shadow: inset 0 0 0 1px hsl(var(--seasonal-cranberry) / 0.16);
+  color: hsl(var(--foreground));
+}
+
+footer.storefront-footer {
+  background-image:
+    radial-gradient(ellipse 64% 110% at 78% 100%, hsl(var(--seasonal-cranberry) / 0.19), transparent 80%),
+    var(--gradient-dark);
+}
+
 @layer base {
   :root {
     /* #F8F6F1 ivory */
@@ -54,6 +109,7 @@
     --brand-gold-soft: 47 70% 72%;
     --brand-gold-muted: 43 45% 42%;
     --brand-gold-light: 45 55% 93%;
+    --seasonal-cranberry: 350 55% 54%;
     /* #F8F6F1 */
     --brand-ivory: 40 33% 96%;
     --brand-whatsapp: 155 45% 28%;
@@ -142,7 +198,9 @@
 
   /* Hero gradient */
   .gradient-hero {
-    background: var(--gradient-hero);
+    background:
+      radial-gradient(ellipse 66% 72% at 96% 34%, hsl(var(--seasonal-cranberry) / 0.14), transparent 78%),
+      var(--gradient-hero);
   }
 
   /* Section alternating backgrounds */

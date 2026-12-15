@@ -17,6 +17,7 @@ import ContactFooter from "@/components/ContactFooter";
 import WhatsAppFloat from "@/components/WhatsAppFloat";
 import CustomCursor from "@/components/CustomCursor";
 import AmbientMist from "@/components/AmbientMist";
+import StorefrontSnow from "@/components/StorefrontSnow";
 import { SAMPLE_CATEGORIES, POPULAR_PRODUCTS, type Category, type Product } from "@/lib/constants";
 
 const queryClient = new QueryClient();
@@ -166,6 +167,7 @@ function IndexClient() {
       <AmbientMist />
       <div className="relative z-10">
         <CustomCursor />
+        <StorefrontSnow />
         <Header />
         <Hero />
 

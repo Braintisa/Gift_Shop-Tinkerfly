@@ -1,101 +1,88 @@
-import { useEffect, useRef, useState, useCallback } from "react";
+import { useEffect, useRef } from "react";
+
+const interactiveSelector =
+  "a[href], button:enabled, [role='button']:not([aria-disabled='true']), .card-product, .cursor-pointer";
 
 const CustomCursor = () => {
-  const dotRef = useRef<HTMLDivElement>(null);
-  const circleRef = useRef<HTMLDivElement>(null);
-  const mouse = useRef({ x: 0, y: 0 });
-  const circlePos = useRef({ x: 0, y: 0 });
-  const rafRef = useRef<number>(0);
-  const [hovering, setHovering] = useState(false);
-  const [clicking, setClicking] = useState(false);
-  const [visible, setVisible] = useState(false);
-
-  const animate = useCallback(() => {
-    const dx = mouse.current.x - circlePos.current.x;
-    const dy = mouse.current.y - circlePos.current.y;
-    circlePos.current.x += dx * 0.12;
-    circlePos.current.y += dy * 0.12;
-
-    if (dotRef.current) {
-      dotRef.current.style.transform = `translate(${mouse.current.x}px, ${mouse.current.y}px) translate(-50%, -50%)`;
-    }
-    if (circleRef.current) {
-      circleRef.current.style.transform = `translate(${circlePos.current.x}px, ${circlePos.current.y}px) translate(-50%, -50%) scale(${hovering ? 1.4 : clicking ? 0.85 : 1})`;
-    }
-    rafRef.current = requestAnimationFrame(animate);
-  }, [hovering, clicking]);
+  const haloRef = useRef<HTMLDivElement>(null);
+  const rippleRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const isTouch = "ontouchstart" in window || navigator.maxTouchPoints > 0;
-    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (isTouch || prefersReduced) return;
+    const halo = haloRef.current;
+    const ripple = rippleRef.current;
+    if (!halo || !ripple) return;
 
-    setVisible(true);
-    document.documentElement.style.cursor = "none";
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let pulse: Animation | undefined;
 
-    const onMove = (e: MouseEvent) => {
-      mouse.current = { x: e.clientX, y: e.clientY };
+    const hide = () => {
+      delete halo.dataset.visible;
+      pulse?.cancel();
     };
-    const onDown = () => setClicking(true);
-    const onUp = () => setClicking(false);
 
-    const onHoverIn = (e: Event) => {
-      const target = e.target as HTMLElement;
-      if (target.closest("a, button, [role='button'], .card-product, .cursor-pointer, input, textarea, select")) {
-        setHovering(true);
+    const move = (event: PointerEvent) => {
+      if (event.pointerType !== "mouse" || reducedMotion.matches) {
+        hide();
+        return;
       }
+
+      const target = event.target instanceof Element ? event.target : null;
+      halo.style.translate = `${event.clientX}px ${event.clientY}px`;
+      halo.dataset.interactive = String(Boolean(target?.closest(interactiveSelector)));
+      halo.dataset.visible = "true";
     };
-    const onHoverOut = () => setHovering(false);
 
-    window.addEventListener("mousemove", onMove, { passive: true });
-    window.addEventListener("mousedown", onDown);
-    window.addEventListener("mouseup", onUp);
-    document.addEventListener("mouseover", onHoverIn, { passive: true });
-    document.addEventListener("mouseout", onHoverOut, { passive: true });
+    const press = (event: PointerEvent) => {
+      if (event.pointerType !== "mouse" || event.button !== 0 || reducedMotion.matches) return;
 
-    rafRef.current = requestAnimationFrame(animate);
+      ripple.style.translate = `${event.clientX}px ${event.clientY}px`;
+      pulse?.cancel();
+      pulse = ripple.animate(
+        [
+          { opacity: 0.75, transform: "translate(-50%, -50%) scale(0.55)" },
+          { opacity: 0, transform: "translate(-50%, -50%) scale(1.9)" },
+        ],
+        { duration: 430, easing: "cubic-bezier(0.2, 0.65, 0.3, 1)" },
+      );
+    };
+
+    const leave = (event: PointerEvent) => {
+      if (event.relatedTarget === null) hide();
+    };
+
+    window.addEventListener("pointermove", move, { passive: true });
+    window.addEventListener("pointerover", move, { passive: true });
+    window.addEventListener("pointerout", leave);
+    window.addEventListener("pointerdown", press, { passive: true });
+    window.addEventListener("blur", hide);
+    reducedMotion.addEventListener("change", hide);
 
     return () => {
-      document.documentElement.style.cursor = "";
-      window.removeEventListener("mousemove", onMove);
-      window.removeEventListener("mousedown", onDown);
-      window.removeEventListener("mouseup", onUp);
-      document.removeEventListener("mouseover", onHoverIn);
-      document.removeEventListener("mouseout", onHoverOut);
-      cancelAnimationFrame(rafRef.current);
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerover", move);
+      window.removeEventListener("pointerout", leave);
+      window.removeEventListener("pointerdown", press);
+      window.removeEventListener("blur", hide);
+      reducedMotion.removeEventListener("change", hide);
+      hide();
     };
-  }, [animate]);
-
-  if (!visible) return null;
+  }, []);
 
   return (
-    <>
+    <div aria-hidden="true" className="pointer-events-none motion-reduce:hidden">
       <div
-        ref={dotRef}
-        className="fixed top-0 left-0 z-[9999] pointer-events-none"
-        style={{
-          width: 6,
-          height: 6,
-          borderRadius: "50%",
-          background: hovering
-            ? "hsl(var(--primary))"
-            : "hsl(var(--foreground) / 0.7)",
-          transition: "background 0.3s ease",
-        }}
-      />
+        ref={haloRef}
+        data-cursor-halo
+        className="group fixed left-0 top-0 z-[9999] opacity-0 transition-opacity duration-150 data-[visible=true]:opacity-100"
+      >
+        <div className="size-7 -translate-x-1/2 -translate-y-1/2 rounded-full border border-primary/50 bg-primary/5 transition-[transform,background-color,border-color] duration-200 group-data-[interactive=true]:scale-150 group-data-[interactive=true]:border-primary/80 group-data-[interactive=true]:bg-primary/15" />
+      </div>
       <div
-        ref={circleRef}
-        className="fixed top-0 left-0 z-[9998] pointer-events-none"
-        style={{
-          width: 36,
-          height: 36,
-          borderRadius: "50%",
-          border: `1.5px solid ${hovering ? "hsl(var(--primary) / 0.5)" : "hsl(var(--foreground) / 0.15)"}`,
-          background: hovering ? "hsl(var(--primary) / 0.04)" : "transparent",
-          transition: "border-color 0.3s ease, background 0.3s ease, transform 0.2s cubic-bezier(0.23, 1, 0.32, 1)",
-        }}
+        ref={rippleRef}
+        data-cursor-ripple
+        className="fixed left-0 top-0 z-[9999] size-10 rounded-full border-2 border-primary/80 opacity-0"
       />
-    </>
+    </div>
   );
 };
 
