@@ -1,12 +1,13 @@
 import { motion } from "framer-motion";
 import { MapPin, Phone, MessageCircle } from "lucide-react";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
+import { WHATSAPP_NUMBER } from "@/lib/constants";
 
 const ease: [number, number, number, number] = [0.23, 1, 0.32, 1];
 
 const ContactFooter = () => {
   const { data: settings } = useSiteSettings();
-  const whatsappNumber = settings?.whatsapp_number || "94722507196";
+  const whatsappNumber = settings?.whatsapp_number?.replace(/\D/g, "") || WHATSAPP_NUMBER;
   const phone = settings?.phone || "+94 72 250 7196";
   const address = settings?.address || "Nagoda, Kaluthara";
   const mapsLink = settings?.google_maps_link || "https://maps.app.goo.gl/ji7Xnz1HWJgAyDSb7?g_st=aw";

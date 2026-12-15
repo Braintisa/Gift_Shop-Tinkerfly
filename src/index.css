@@ -27,6 +27,61 @@
   color: hsl(var(--seasonal-ink));
 }
 
+.catalog-intro {
+  padding-block: clamp(1.25rem, 3.5vw, 2.75rem);
+}
+
+.catalog-breadcrumbs {
+  width: fit-content;
+  max-width: 100%;
+  padding: 0.45rem 0.85rem;
+  border: 1px solid hsl(var(--seasonal-cranberry) / 0.18);
+  border-radius: 1rem;
+  background: hsl(var(--card) / 0.65);
+}
+
+.catalog-breadcrumbs [aria-current="page"] {
+  color: hsl(var(--seasonal-ink));
+}
+
+.storefront-catalog main .heading-accent::after {
+  width: 3.75rem;
+  margin-inline: 0;
+  background: linear-gradient(90deg, hsl(var(--seasonal-cranberry)), hsl(var(--brand-gold-soft)));
+}
+
+.catalog-tile-photo {
+  overflow: hidden;
+}
+
+.catalog-tile-arrow {
+  color: hsl(var(--seasonal-ink));
+}
+
+.catalog-bouquet-info,
+.catalog-bouquet-photo {
+  border: 1px solid hsl(var(--seasonal-cranberry) / 0.18);
+  box-shadow: var(--shadow-card);
+}
+
+.catalog-bouquet-info {
+  padding: clamp(1.25rem, 3vw, 2.5rem);
+  border-radius: 1.125rem;
+  background:
+    radial-gradient(ellipse at 100% 0%, hsl(var(--seasonal-cranberry) / 0.09), transparent 72%),
+    hsl(var(--card) / 0.78);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .catalog-tile-photo > * {
+    transition: transform 420ms ease;
+  }
+
+  .catalog-tile:is(:hover, :focus-within) .catalog-tile-photo > * {
+    transform: scale(1.035);
+  }
+}
+
 header.storefront-header {
   background-image: radial-gradient(ellipse 55% 140% at 12% 0%, hsl(var(--seasonal-cranberry) / 0.085), transparent 76%);
 }
@@ -133,6 +188,18 @@ header.storefront-header {
     position: absolute;
     inset: -6px 0;
     content: "";
+  }
+}
+
+@media (max-width: 767px) {
+  .storefront-snow-toggle {
+    bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .catalog-tile.card-product:hover {
+    transform: none;
   }
 }
 

@@ -1,5 +1,5 @@
 import { ArrowUpRight } from "lucide-react";
-import { CatalogBreadcrumbs, catalogBreadcrumbs } from "@/components/CatalogPage";
+import { CatalogIntro, catalogBreadcrumbs } from "@/components/CatalogPage";
 import StorefrontPhoto from "@/components/StorefrontPhoto";
 import { storefrontMetadata } from "@/lib/seo";
 import { getStoreCatalog } from "@/lib/store-catalog";
@@ -14,17 +14,18 @@ export default async function CollectionsPage() {
   const { categories } = await getStoreCatalog();
   return (
     <>
-      <CatalogBreadcrumbs items={catalogBreadcrumbs} />
-      <h1 className="mb-9 mt-6 font-display text-4xl font-bold sm:text-5xl">Flower &amp; gift bouquet collections</h1>
+      <CatalogIntro items={catalogBreadcrumbs} title="Flower & gift bouquet collections" />
       <ul className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
         {categories.map(({ href, id, name, products }) => {
           const image = products.find((product) => product.image)?.image;
           return (
-            <li key={id} className="card-product overflow-hidden">
+            <li key={id} className="card-product catalog-tile">
               <a href={href} className="group block">
-                <StorefrontPhoto src={image} alt="" loading="lazy" width={480} height={480} sizes="(min-width: 1440px) 330px, (min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw" className="aspect-square w-full object-cover" />
+                <div className="catalog-tile-photo">
+                  <StorefrontPhoto src={image} alt="" loading="lazy" width={480} height={480} sizes="(min-width: 1440px) 330px, (min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw" className="aspect-square w-full object-cover" />
+                </div>
                 <h2 className="flex items-center justify-between gap-2 p-3 font-display font-semibold group-hover:underline sm:p-5">
-                  {name}<ArrowUpRight size={16} className="shrink-0" aria-hidden="true" />
+                  {name}<ArrowUpRight size={16} className="catalog-tile-arrow shrink-0" aria-hidden="true" />
                 </h2>
               </a>
             </li>

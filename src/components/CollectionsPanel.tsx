@@ -19,11 +19,12 @@ export function CollectionPhoto({ image, className }: { image: string; className
   );
 }
 
-export function CollectionsPanel({ categories, loading, failed, reduceMotion, onSelect, onNavigate }: {
+export function CollectionsPanel({ categories, loading, failed, reduceMotion, showCollectionIndex, onSelect, onNavigate }: {
   categories: CollectionPreview[];
   loading: boolean;
   failed: boolean;
   reduceMotion: boolean;
+  showCollectionIndex: boolean;
   onSelect: (name: string) => void;
   onNavigate: () => void;
 }) {
@@ -61,6 +62,11 @@ export function CollectionsPanel({ categories, loading, failed, reduceMotion, on
       exit={{ opacity: 0, y: reduceMotion ? 0 : -4 }}
       transition={{ duration: reduceMotion ? 0 : 0.2, ease: [0.22, 1, 0.36, 1] }}
     >
+      {showCollectionIndex && (
+        <a href="/collections" className={styles.indexLink} onClick={onNavigate}>
+          View all collections <ArrowUpRight size={15} aria-hidden="true" />
+        </a>
+      )}
       {preview && displayed ? (
         <div className={styles.content}>
           <ul className={styles.list}>
