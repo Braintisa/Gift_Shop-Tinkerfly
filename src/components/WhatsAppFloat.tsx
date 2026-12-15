@@ -1,11 +1,10 @@
 import { MessageCircle } from "lucide-react";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
+import { WHATSAPP_NUMBER } from "@/lib/constants";
 
 const WhatsAppFloat = () => {
   const { data: settings } = useSiteSettings();
-  const whatsappDirect = settings?.whatsapp_number
-    ? `https://wa.me/${settings.whatsapp_number}`
-    : "https://wa.me/94722507196";
+  const whatsappDirect = `https://wa.me/${settings?.whatsapp_number?.replace(/\D/g, "") || WHATSAPP_NUMBER}`;
 
   return (
     <>

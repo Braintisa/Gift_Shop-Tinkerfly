@@ -3,6 +3,7 @@ import { Snowflake } from "lucide-react";
 
 const CURSOR_RADIUS = 130;
 const EDGE = 18;
+const snowPreferenceKey = "tinkerfly-snow";
 const random = (min: number, max: number) => min + Math.random() * (max - min);
 
 function createFlake(width: number, y: number) {
@@ -64,6 +65,14 @@ function drawFlake(ctx: CanvasRenderingContext2D, flake: Flake) {
 export default function StorefrontSnow() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [showSnow, setShowSnow] = useState(true);
+
+  useEffect(() => {
+    try {
+      if (sessionStorage.getItem(snowPreferenceKey) === "off") setShowSnow(false);
+    } catch {
+      // The toggle still works when storage is unavailable.
+    }
+  }, []);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -179,7 +188,15 @@ export default function StorefrontSnow() {
       <button
         type="button"
         className="storefront-snow-toggle fixed z-40 inline-flex min-h-7 items-center gap-1 rounded-full px-2 text-[11px] font-medium text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:hidden"
-        onClick={() => setShowSnow((visible) => !visible)}
+        onClick={() => {
+          const next = !showSnow;
+          setShowSnow(next);
+          try {
+            sessionStorage.setItem(snowPreferenceKey, next ? "on" : "off");
+          } catch {
+            // The current page still reflects the user's choice.
+          }
+        }}
       >
         <Snowflake size={11} aria-hidden="true" />
         {showSnow ? "Hide snow" : "Show snow"}

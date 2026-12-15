@@ -1,7 +1,6 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import Header from "@/components/Header";
 import Hero from "@/components/Hero";
 import CategorySection from "@/components/CategorySection";
 import PopularSlider from "@/components/PopularSlider";
@@ -10,11 +9,7 @@ import HowToOrder from "@/components/HowToOrder";
 import AboutUs from "@/components/AboutUs";
 import SocialFeed from "@/components/SocialFeed";
 import Testimonials from "@/components/Testimonials";
-import ContactFooter from "@/components/ContactFooter";
-import WhatsAppFloat from "@/components/WhatsAppFloat";
-import CustomCursor from "@/components/CustomCursor";
-import AmbientMist from "@/components/AmbientMist";
-import StorefrontSnow from "@/components/StorefrontSnow";
+import StorefrontFrame from "@/components/StorefrontFrame";
 import type { Category, Product } from "@/lib/constants";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
 
@@ -47,40 +42,32 @@ export default function StorefrontHome() {
   });
 
   return (
-    <div className="storefront-seasonal relative min-h-screen bg-background/80">
-      <AmbientMist />
-      <div className="relative z-10">
-        <CustomCursor />
-        <StorefrontSnow />
-        <Header />
-        <Hero optimizeDefaultPhoto />
+    <StorefrontFrame>
+      <Hero optimizeDefaultPhoto />
 
-        {loadingPopular ? null : popularProducts && popularProducts.length > 0 ? (
-          <PopularSlider products={popularProducts} whatsappNumber={whatsappNumber} />
-        ) : null}
+      {loadingPopular ? null : popularProducts && popularProducts.length > 0 ? (
+        <PopularSlider products={popularProducts} whatsappNumber={whatsappNumber} />
+      ) : null}
 
-        <div id="collections">
-          {loadingCategories && (
-            <div className="container mx-auto px-4 py-16 text-center text-muted-foreground">
-              Loading collections...
-            </div>
-          )}
-          {!loadingCategories && categories && categories.length > 0 && (
-            <>
-              {categories.map((cat, i) => (
-                <CategorySection key={cat.id} category={cat} index={i} whatsappNumber={whatsappNumber} />
-              ))}
-            </>
-          )}
-        </div>
-        <WhyChoose />
-        <HowToOrder />
-        <AboutUs />
-        <SocialFeed />
-        <Testimonials />
-        <ContactFooter />
-        <WhatsAppFloat />
+      <div id="collections">
+        {loadingCategories && (
+          <div className="container mx-auto px-4 py-16 text-center text-muted-foreground">
+            Loading collections...
+          </div>
+        )}
+        {!loadingCategories && categories && categories.length > 0 && (
+          <>
+            {categories.map((cat, i) => (
+              <CategorySection key={cat.id} category={cat} index={i} whatsappNumber={whatsappNumber} />
+            ))}
+          </>
+        )}
       </div>
-    </div>
+      <WhyChoose />
+      <HowToOrder />
+      <AboutUs />
+      <SocialFeed />
+      <Testimonials />
+    </StorefrontFrame>
   );
 }
