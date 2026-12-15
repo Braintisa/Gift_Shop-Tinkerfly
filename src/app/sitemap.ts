@@ -1,23 +1,11 @@
 import type { MetadataRoute } from "next";
+import { getStoreCatalog } from "@/lib/store-catalog";
+import { absoluteUrl } from "@/lib/seo";
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://tinkerfly.lk";
+export const dynamic = "force-dynamic";
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  const now = new Date();
-
-  return [
-    {
-      url: `${siteUrl}/`,
-      lastModified: now,
-      changeFrequency: "daily",
-      priority: 1,
-    },
-    {
-      url: `${siteUrl}/admin/login`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.2,
-    },
-  ];
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const { categories } = await getStoreCatalog();
+  const paths = new Set(["/", "/collections", ...categories.flatMap(({ href, products }) => [href, ...products.map((product) => product.href)])]);
+  return [...paths].map((path) => ({ url: absoluteUrl(path) }));
 }
-

@@ -3,10 +3,11 @@
 import { motion } from "framer-motion";
 import { MessageCircle, ExternalLink, Truck, Sparkles, Star } from "lucide-react";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
+import StorefrontPhoto from "@/components/StorefrontPhoto";
 
 const ease = [0.23, 1, 0.32, 1] as const;
 
-const Hero = () => {
+const Hero = ({ optimizeDefaultPhoto = false }: { optimizeDefaultPhoto?: boolean } = {}) => {
   const { data: settings } = useSiteSettings();
   const whatsappDirect = settings?.whatsapp_number
     ? `https://wa.me/${settings.whatsapp_number}`
@@ -39,7 +40,7 @@ const Hero = () => {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, ease }}
-              className="text-sm font-medium tracking-[0.25em] uppercase text-brand-gold-muted mb-5"
+              className="hero-tagline text-sm font-medium tracking-[0.25em] uppercase mb-5"
             >
               {tagline}
             </motion.p>
@@ -113,19 +114,29 @@ const Hero = () => {
             className="relative flex justify-center"
           >
             <div className="relative">
-              <img
-                key={heroImage}
-                src={heroImage}
-                alt="Tinkerfly hero"
-                className="w-full max-w-lg rounded-card shadow-2xl animate-float-slow"
-                loading="eager"
-                referrerPolicy="no-referrer"
-                onError={(e) => {
-                  const el = e.currentTarget;
-                  if (el.src.endsWith("/hero2.jpeg")) return;
-                  el.src = "/hero2.jpeg";
-                }}
-              />
+              {optimizeDefaultPhoto && heroImage === "/hero2.jpeg" ? (
+                <StorefrontPhoto
+                  src={heroImage} alt="Tinkerfly bouquet collection"
+                  width={2560} height={1430} sizes="(max-width: 544px) 94vw, 512px"
+                  loading="eager" fetchPriority="high"
+                  className="h-auto w-full max-w-lg rounded-card shadow-2xl animate-float-slow"
+                />
+              ) : (
+                <img
+                  key={heroImage}
+                  src={heroImage}
+                  alt="Tinkerfly bouquet collection"
+                  className="w-full max-w-lg rounded-card shadow-2xl animate-float-slow"
+                  loading="eager"
+                  fetchPriority="high"
+                  referrerPolicy="no-referrer"
+                  onError={(e) => {
+                    const el = e.currentTarget;
+                    if (el.src.endsWith("/hero2.jpeg")) return;
+                    el.src = "/hero2.jpeg";
+                  }}
+                />
+              )}
               <div className="absolute -inset-6 rounded-card bg-gradient-to-br from-brand-mint/15 to-brand-gold-soft/15 -z-10 blur-3xl" />
             </div>
           </motion.div>

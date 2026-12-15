@@ -9,7 +9,7 @@ const CategorySection = ({ category, index, whatsappNumber }: { category: Catego
   const sectionId = `category-${category.name.replace(/\s+/g, "-").toLowerCase()}`;
 
   return (
-    <section id={sectionId} className={`py-28 relative overflow-hidden ${isAlt ? "section-cream" : "section-mint"}`}>
+    <section id={sectionId} tabIndex={-1} className={`scroll-mt-24 py-28 relative overflow-hidden ${isAlt ? "section-cream" : "section-mint"}`}>
       {/* Animated background orbs */}
       <div className="gradient-orb gradient-orb-green w-96 h-96 -top-20 -left-20" style={{ animationDelay: `${index * 3}s` }} />
       <div className="gradient-orb gradient-orb-gold w-80 h-80 bottom-0 right-0" style={{ animationDelay: `${index * 3 + 5}s` }} />

@@ -27,3 +27,6 @@ dist-ssr
 
 .deploy-token
 .env.deploy
+
+# Local backend files
+/.data/

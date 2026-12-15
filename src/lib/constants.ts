@@ -81,6 +81,7 @@ Please share availability and payment details.`;
 export interface Product {
   id: string;
   name: string;
+  href?: string;
   price: number;
   description: string;
   badge?: "Most Popular" | "Premium" | "Luxury";
@@ -92,6 +93,7 @@ export interface Product {
 export interface Category {
   id: string;
   name: string;
+  href?: string;
   emoji: string;
   description: string;
   products: Product[];
