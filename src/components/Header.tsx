@@ -118,8 +118,21 @@ const Header = () => {
 
   const currentLocation = (href: string): "location" | undefined => (activeSection === href ? "location" : undefined);
 
+  const renderIndicator = (href: string) => {
+    if (activeSection !== href) return null;
+    return (
+      <motion.span
+        aria-hidden="true"
+        className="storefront-menu-indicator"
+        layoutId={reduceMotion ? undefined : "storefront-active-section"}
+        transition={reduceMotion ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 36 }}
+      />
+    );
+  };
+
   return (
-    <header
+    <motion.header
+      layoutRoot
       className={`storefront-header fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
         scrolled ? "glass-header py-3" : "bg-transparent py-5"
       }`}
@@ -132,12 +145,13 @@ const Header = () => {
         <nav
           ref={desktopNavRef}
           aria-label="Main navigation"
-          className="storefront-menu relative hidden items-center rounded-full p-1 font-display md:flex"
+          className="storefront-menu relative hidden items-center gap-0.5 rounded-full p-1 font-display md:flex"
           onBlur={(event) => {
             if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setDesktopCollectionsOpen(false);
           }}
         >
           <a href="#hero" onClick={() => setDesktopCollectionsOpen(false)} aria-current={currentLocation("#hero")} className="storefront-menu-item">
+            {renderIndicator("#hero")}
             Home
           </a>
 
@@ -152,6 +166,7 @@ const Header = () => {
               onClick={() => setDesktopCollectionsOpen((open) => !open)}
               className="storefront-menu-item"
             >
+              {renderIndicator("#collections")}
               Collections <ChevronDown size={14} className={`transition-transform duration-200 ${desktopCollectionsOpen ? "rotate-180" : ""}`} />
             </button>
             <AnimatePresence>
@@ -162,7 +177,10 @@ const Header = () => {
           </div>
 
           {staticLinks.slice(1).map((link) => (
-            <a key={link.href} href={link.href} onClick={() => setDesktopCollectionsOpen(false)} aria-current={currentLocation(link.href)} className="storefront-menu-item">{link.label}</a>
+            <a key={link.href} href={link.href} onClick={() => setDesktopCollectionsOpen(false)} aria-current={currentLocation(link.href)} className="storefront-menu-item">
+              {renderIndicator(link.href)}
+              {link.label}
+            </a>
           ))}
         </nav>
 
@@ -192,7 +210,7 @@ const Header = () => {
             exit={{ opacity: 0, height: 0 }}
             className="md:hidden bg-background/95 backdrop-blur-xl border-b border-border"
           >
-            <nav aria-label="Main navigation" className="storefront-menu mx-4 mt-4 flex flex-col gap-1 rounded-2xl p-2 font-display font-medium">
+            <nav aria-label="Main navigation" className="storefront-menu storefront-menu-mobile mx-4 mt-4 flex flex-col gap-1 rounded-2xl p-2 font-display font-medium">
               <a href="#hero" aria-current={currentLocation("#hero")} onClick={() => setMobileOpen(false)} className="py-3 px-4 text-foreground/80 hover:text-primary hover:bg-secondary rounded-btn transition-colors">
                 Home
               </a>
@@ -254,7 +272,7 @@ const Header = () => {
           </motion.div>
         )}
       </AnimatePresence>
-    </header>
+    </motion.header>
   );
 };
 

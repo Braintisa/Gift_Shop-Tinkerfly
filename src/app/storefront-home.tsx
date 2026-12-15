@@ -47,7 +47,7 @@ export default function StorefrontHome() {
   });
 
   return (
-    <div className="min-h-screen bg-background/80 relative">
+    <div className="storefront-seasonal relative min-h-screen bg-background/80">
       <AmbientMist />
       <div className="relative z-10">
         <CustomCursor />

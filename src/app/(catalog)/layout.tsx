@@ -8,7 +8,7 @@ export default async function CatalogLayout({ children }: { children: ReactNode 
   const settings = await getPublicSettings().catch(() => null);
   const whatsapp = settings?.whatsapp_number?.replace(/\D/g, "") || WHATSAPP_NUMBER;
   return (
-    <div className="min-h-screen bg-background">
+    <div className="storefront-seasonal storefront-catalog min-h-screen bg-background">
       <header className="storefront-header border-b border-border">
         <div className="container mx-auto flex flex-wrap items-center justify-between gap-3 px-4 py-4">
           <a href="/" aria-label="Tinkerfly home"><img src="/logo.png" alt="Tinkerfly" className="h-11 w-auto rounded-lg" /></a>
