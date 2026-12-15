@@ -3,7 +3,7 @@ import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { Menu, X, ChevronDown, MessageCircle, ArrowUpRight } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
-import type { Category } from "@/lib/constants";
+import { WHATSAPP_NUMBER, type Category } from "@/lib/constants";
 import { CollectionPhoto, CollectionsPanel } from "./CollectionsPanel";
 import collectionStyles from "./CollectionsPanel.module.css";
 
@@ -16,9 +16,13 @@ const staticLinks = [
 
 const sectionSelector = ["#collections", ...staticLinks.map((link) => link.href)].join(", ");
 
-const Header = () => {
+const Header = ({ catalog: isCatalogPage = false, showCollectionIndex = false }: {
+  catalog?: boolean;
+  showCollectionIndex?: boolean;
+} = {}) => {
   const [scrolled, setScrolled] = useState(false);
-  const [activeSection, setActiveSection] = useState("#hero");
+  const defaultSection = isCatalogPage ? "#collections" : "#hero";
+  const [activeSection, setActiveSection] = useState(defaultSection);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [desktopCollectionsOpen, setDesktopCollectionsOpen] = useState(false);
   const [mobileCollectionsOpen, setMobileCollectionsOpen] = useState(false);
@@ -31,6 +35,7 @@ const Header = () => {
   const { data: catalog = [], isPending: isCatalogLoading, isError: catalogFailed } = useQuery({
     queryKey: ["public-categories"],
     staleTime: 30_000,
+    enabled: !isCatalogPage || desktopCollectionsOpen || mobileCollectionsOpen,
     queryFn: async (): Promise<Category[]> => {
       const res = await fetch("/api/catalog");
       if (!res.ok) throw new Error("Couldn’t load collections");
@@ -44,12 +49,12 @@ const Header = () => {
     image: products.find((product) => typeof product.image === "string" && product.image)?.image ?? "",
   }));
 
-  const whatsappDirect = settings?.whatsapp_number
-    ? `https://wa.me/${settings.whatsapp_number}`
-    : "https://wa.me/94722507196";
+  const whatsappDirect = `https://wa.me/${settings?.whatsapp_number?.replace(/\D/g, "") || WHATSAPP_NUMBER}`;
+  const homeHref = isCatalogPage ? "/" : "#hero";
+  const sectionHref = (href: string) => isCatalogPage && href !== "#contact" ? `/${href}` : href;
 
   useEffect(() => {
-    const sections = Array.from(document.querySelectorAll<HTMLElement>(sectionSelector));
+    const sections = Array.from(document.querySelectorAll<HTMLElement>(isCatalogPage ? "#contact" : sectionSelector));
     let frame: number | undefined;
 
     const update = () => {
@@ -57,7 +62,7 @@ const Header = () => {
       setScrolled(window.scrollY > 20);
 
       const readingLine = Math.min(144, window.innerHeight * 0.28);
-      let current = "#hero";
+      let current = defaultSection;
       for (const section of sections) {
         const bounds = section.getBoundingClientRect();
         if (bounds.top > readingLine) break;
@@ -83,7 +88,7 @@ const Header = () => {
       window.removeEventListener("scroll", scheduleUpdate);
       window.removeEventListener("resize", scheduleUpdate);
     };
-  }, []);
+  }, [defaultSection, isCatalogPage]);
 
   useEffect(() => {
     if (!desktopCollectionsOpen) return;
@@ -138,7 +143,7 @@ const Header = () => {
       }`}
     >
       <div className="container mx-auto flex items-center justify-between gap-4 px-4">
-        <a href="#hero" className="flex shrink-0 items-center">
+        <a href={homeHref} className="flex shrink-0 items-center">
           <img src="/logo.png" alt="Tinkerfly" className="h-12 w-auto rounded-lg" />
         </a>
 
@@ -150,7 +155,7 @@ const Header = () => {
             if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setDesktopCollectionsOpen(false);
           }}
         >
-          <a href="#hero" onClick={() => setDesktopCollectionsOpen(false)} aria-current={currentLocation("#hero")} className="storefront-menu-item">
+          <a href={homeHref} onClick={() => setDesktopCollectionsOpen(false)} aria-current={currentLocation("#hero")} className="storefront-menu-item">
             {renderIndicator("#hero")}
             Home
           </a>
@@ -171,13 +176,13 @@ const Header = () => {
             </button>
             <AnimatePresence>
               {desktopCollectionsOpen && (
-                <CollectionsPanel categories={categories} loading={isCatalogLoading} failed={catalogFailed} reduceMotion={reduceMotion} onSelect={scrollToCategory} onNavigate={() => setDesktopCollectionsOpen(false)} />
+                <CollectionsPanel categories={categories} loading={isCatalogLoading} failed={catalogFailed} reduceMotion={reduceMotion} showCollectionIndex={showCollectionIndex} onSelect={scrollToCategory} onNavigate={() => setDesktopCollectionsOpen(false)} />
               )}
             </AnimatePresence>
           </div>
 
           {staticLinks.slice(1).map((link) => (
-            <a key={link.href} href={link.href} onClick={() => setDesktopCollectionsOpen(false)} aria-current={currentLocation(link.href)} className="storefront-menu-item">
+            <a key={link.href} href={sectionHref(link.href)} onClick={() => setDesktopCollectionsOpen(false)} aria-current={currentLocation(link.href)} className="storefront-menu-item">
               {renderIndicator(link.href)}
               {link.label}
             </a>
@@ -208,10 +213,11 @@ const Header = () => {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: reduceMotion ? 0 : 0.2 }}
             className="md:hidden bg-background/95 backdrop-blur-xl border-b border-border"
           >
             <nav aria-label="Main navigation" className="storefront-menu storefront-menu-mobile mx-4 mt-4 flex flex-col gap-1 rounded-2xl p-2 font-display font-medium">
-              <a href="#hero" aria-current={currentLocation("#hero")} onClick={() => setMobileOpen(false)} className="py-3 px-4 text-foreground/80 hover:text-primary hover:bg-secondary rounded-btn transition-colors">
+              <a href={homeHref} aria-current={currentLocation("#hero")} onClick={() => setMobileOpen(false)} className="py-3 px-4 text-foreground/80 hover:text-primary hover:bg-secondary rounded-btn transition-colors">
                 Home
               </a>
               <div>
@@ -233,6 +239,11 @@ const Header = () => {
                       transition={{ duration: reduceMotion ? 0 : 0.2 }}
                       className={collectionStyles.mobileList}
                     >
+                      {showCollectionIndex && (
+                        <a href="/collections" onClick={() => setMobileOpen(false)} className={collectionStyles.indexLink}>
+                          View all collections <ArrowUpRight size={15} aria-hidden="true" />
+                        </a>
+                      )}
                       {categories.map((cat) => {
                         const Option = cat.href ? "a" : "button";
                         return (
@@ -259,7 +270,7 @@ const Header = () => {
                 </AnimatePresence>
               </div>
               {staticLinks.slice(1).map((link) => (
-                <a key={link.href} href={link.href} aria-current={currentLocation(link.href)} onClick={() => setMobileOpen(false)} className="py-3 px-4 text-foreground/80 hover:text-primary hover:bg-secondary rounded-btn transition-colors">
+                <a key={link.href} href={sectionHref(link.href)} aria-current={currentLocation(link.href)} onClick={() => setMobileOpen(false)} className="py-3 px-4 text-foreground/80 hover:text-primary hover:bg-secondary rounded-btn transition-colors">
                   {link.label}
                 </a>
               ))}

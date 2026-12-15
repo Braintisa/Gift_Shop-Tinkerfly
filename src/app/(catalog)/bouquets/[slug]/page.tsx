@@ -61,7 +61,7 @@ export default async function BouquetPage({ params }: BouquetPageProps) {
             src={product.image} alt={product.image ? product.name : ""}
             width={720} height={720} loading="eager" fetchPriority="high"
             sizes="(min-width: 1440px) 660px, (min-width: 768px) 50vw, 100vw"
-            className="aspect-square w-full rounded-card bg-secondary object-contain"
+            className="catalog-bouquet-photo aspect-square w-full rounded-card bg-secondary object-contain"
           />
           {images.length > 1 && (
             <div className="mt-3 grid grid-cols-3 gap-3 sm:grid-cols-4">
@@ -73,9 +73,9 @@ export default async function BouquetPage({ params }: BouquetPageProps) {
             </div>
           )}
         </div>
-        <div className="md:py-5">
+        <div className="catalog-bouquet-info">
           <a href={category.href} className="text-sm font-medium text-brand-gold-muted underline-offset-4 hover:underline">{category.name}</a>
-          <h1 className="mt-2 font-display text-4xl font-bold leading-tight sm:text-5xl">{product.name}</h1>
+          <h1 className="heading-accent mt-2 font-display text-4xl font-bold leading-tight sm:text-5xl">{product.name}</h1>
           {product.designReference && <p className="mt-2 text-sm text-muted-foreground">Design reference {product.designReference}</p>}
           {product.description && <p className="mt-4 max-w-prose whitespace-pre-line text-muted-foreground">{product.description}</p>}
           <p className="mb-5 mt-6 text-2xl font-semibold">{hasPrice ? displayPrice(product.price) : "Ask for price"}</p>
@@ -90,7 +90,7 @@ export default async function BouquetPage({ params }: BouquetPageProps) {
 
       {related.length > 0 && (
         <section className="mt-14" aria-labelledby="related-bouquets">
-          <h2 id="related-bouquets" className="mb-5 font-display text-2xl font-semibold">More in {category.name}</h2>
+          <h2 id="related-bouquets" className="heading-accent mb-5 font-display text-2xl font-semibold">More in {category.name}</h2>
           <CatalogProductGrid products={related} />
         </section>
       )}
