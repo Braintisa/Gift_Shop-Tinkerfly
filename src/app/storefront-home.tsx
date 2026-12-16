@@ -43,7 +43,7 @@ export default function StorefrontHome() {
 
   return (
     <StorefrontFrame>
-      <Hero optimizeDefaultPhoto />
+      <Hero optimizeDefaultPhoto collectionsHref="/collections" />
 
       {loadingPopular ? null : popularProducts && popularProducts.length > 0 ? (
         <PopularSlider products={popularProducts} whatsappNumber={whatsappNumber} />
