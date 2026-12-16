@@ -10,8 +10,8 @@ import StorefrontHome from "./storefront-home";
 export const dynamic = "force-dynamic";
 export const metadata = {
   ...storefrontMetadata({
-    title: "Flower Shop in Sri Lanka & Bouquet Delivery",
-    description: "Shop roses, flower bouquets, and custom gift bouquets from Tinkerfly in Kalutara. Order on WhatsApp for islandwide delivery across Sri Lanka.",
+    title: "Kalutara Flower Shop & Bouquet Delivery in Sri Lanka",
+    description: "Tinkerfly is a flower shop in Kalutara. Order rose, graduation, chocolate and custom gift bouquets on WhatsApp for delivery across Sri Lanka.",
     path: "/",
   }),
   title: { absolute: "Tinkerfly" },
@@ -39,9 +39,14 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       <JsonLd data={{
         "@context": "https://schema.org",
         "@graph": [
-          { "@type": "WebSite", "@id": `${rootUrl}#website`, url: rootUrl, name: "Tinkerfly", publisher: { "@id": floristId } },
+          {
+            "@type": "WebSite", "@id": `${rootUrl}#website`, url: rootUrl,
+            name: "Tinkerfly", alternateName: new URL(rootUrl).hostname, inLanguage: "en-LK",
+            publisher: { "@id": floristId },
+          },
           {
             "@type": "Florist", "@id": floristId, name: "Tinkerfly", url: rootUrl,
+            logo: absoluteUrl("/logo.png"),
             image: absoluteUrl("/logo.png"), telephone: settings?.phone || PHONE,
             address: { "@type": "PostalAddress", addressLocality: "Kalutara", addressCountry: "LK" },
             hasMap: settings?.google_maps_link || LOCATION_URL,

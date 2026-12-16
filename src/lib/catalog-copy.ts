@@ -27,5 +27,17 @@ const bouquetDescriptions = new Map([
 
 const normalizedName = (name: string) => name.trim().replace(/\s+/g, " ").toLowerCase();
 
+const collectionSearchCopy = new Map([
+  ["roses bouquets", { title: "Rose Bouquets & Red Rose Delivery in Sri Lanka", description: "Order red roses and mixed-colour rose bouquets from Tinkerfly in Kalutara for birthdays, anniversaries and romantic gifts, with delivery across Sri Lanka." }],
+  ["premium roses bouquets", { title: "Premium Rose Bouquets in Sri Lanka", description: "Browse large rose bouquets and glitter roses for proposals, anniversaries and graduations. Order from Tinkerfly for delivery across Sri Lanka." }],
+  ["flower bouquets", { title: "Flower Bouquets & Delivery in Sri Lanka", description: "Browse tulip, lily and mixed-flower bouquets from Tinkerfly in Kalutara. Order a flower arrangement on WhatsApp for delivery across Sri Lanka." }],
+  ["graduation bouquets", { title: "Graduation Bouquets & Flower Gifts in Sri Lanka", description: "Shop graduation rose bouquets and teddy graduation gifts from Tinkerfly. Share the ceremony date on WhatsApp to confirm delivery in Sri Lanka." }],
+  ["teddy bouquets", { title: "Teddy Bear & Character Bouquets in Sri Lanka", description: "Browse teddy bear bouquets and Stitch and Hello Kitty gift arrangements for birthdays and surprises, with delivery across Sri Lanka." }],
+  ["chocolate bouquets", { title: "Chocolate Bouquets & Gift Delivery in Sri Lanka", description: "Explore KitKat, Ferrero Rocher and Kinder Joy chocolate bouquets, including treats paired with roses or a teddy, from Tinkerfly in Kalutara." }],
+  ["butterfly bouquets", { title: "Butterfly Bouquets & Gifts in Sri Lanka", description: "Explore butterfly-themed bouquet designs in pink, purple, blue and more. Order from Tinkerfly for delivery across Sri Lanka." }],
+  ["photo bouquets", { title: "Personalised Photo Bouquets in Sri Lanka", description: "Order a personalised photo bouquet for a birthday, anniversary or family gift. Ask Tinkerfly how to share your pictures and arrange delivery." }],
+]);
+
 export const collectionGuide = (name: string) => collectionGuides.get(normalizedName(name));
+export const collectionSearchMetadata = (name: string) => collectionSearchCopy.get(normalizedName(name));
 export const bouquetDescription = (name: string) => bouquetDescriptions.get(normalizedName(name));

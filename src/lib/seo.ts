@@ -12,7 +12,7 @@ export function publicImageUrl(value?: string) {
   if (!value) return undefined;
   try {
     const url = new URL(value, siteOrigin);
-    if (url.protocol === "https:" || url.protocol === "http:") return url.href;
+    if ((url.protocol === "https:" || url.protocol === "http:") && !url.username && !url.password) return url.href;
   } catch {
     // Incomplete admin data should not break public metadata.
   }
@@ -55,5 +55,23 @@ export function breadcrumbSchema(items: Breadcrumb[]) {
     itemListElement: items.map(({ name, path }, index) => ({
       "@type": "ListItem", position: index + 1, name, item: absoluteUrl(path),
     })),
+  };
+}
+
+export function collectionPageSchema(path: string, name: string, items: Array<{ href: string; name: string }>) {
+  const url = absoluteUrl(path);
+  return {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "@id": `${url}#collection`,
+    url,
+    name,
+    isPartOf: { "@id": `${absoluteUrl("/")}#website` },
+    mainEntity: {
+      "@type": "ItemList",
+      itemListElement: [...new Map(items.map((item) => [item.href, item])).values()].map((item, index) => ({
+        "@type": "ListItem", position: index + 1, url: absoluteUrl(item.href), name: item.name,
+      })),
+    },
   };
 }

@@ -4,7 +4,15 @@ const nextConfig = {
   // Resolve canonical URLs and not-found results before sending catalog HTML.
   htmlLimitedBots: /.*/,
   async redirects() {
-    return [{ source: "/Index", destination: "/", permanent: true }];
+    return [
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "www\\.tinkerfly\\.lk" }],
+        destination: "https://tinkerfly.lk/:path*",
+        permanent: true,
+      },
+      { source: "/Index", destination: "/", permanent: true },
+    ];
   },
   async headers() {
     const noindex = [{ key: "X-Robots-Tag", value: "noindex, nofollow" }];

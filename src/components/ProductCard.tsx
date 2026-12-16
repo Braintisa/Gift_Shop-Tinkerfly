@@ -59,6 +59,11 @@ const ProductCard = ({ product, index, whatsappNumber, imageSizes = "(min-width:
   })();
 
   const productUrl = `${SITE_URL}${product.href ?? `/?product=${encodeURIComponent(product.id)}`}`;
+  const openPreview = () => {
+    setImgIdx(0);
+    setModalOpen(true);
+  };
+  const DetailsAction = product.href ? "a" : "button";
 
   const orderLink = whatsappNumber
     ? getWhatsAppOrderLinkWithNumber(
@@ -78,12 +83,17 @@ const ProductCard = ({ product, index, whatsappNumber, imageSizes = "(min-width:
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, margin: "-60px" }}
         transition={{ duration: 0.6, delay: index * 0.08, ease }}
-        className="card-product group relative cursor-pointer"
-        onClick={() => { setImgIdx(0); setModalOpen(true); }}
+        className="card-product group relative"
       >
-        {product.badge && <span className={badgeClass[product.badge]}>{product.badge}</span>}
+        {product.badge && <span className={`pointer-events-none ${badgeClass[product.badge]}`}>{product.badge}</span>}
 
-        <div className="relative overflow-hidden aspect-[4/5]" style={{ borderRadius: "18px 18px 0 0" }}>
+        <DetailsAction
+          href={product.href}
+          type={product.href ? undefined : "button"}
+          onClick={product.href ? undefined : openPreview}
+          aria-label={`View ${product.name}`}
+          className="card-product-photo block aspect-[4/5] w-full focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2"
+        >
           <div className="absolute inset-0 bg-gradient-to-br from-brand-mint-light/20 via-background/60 to-brand-gold-light/20 z-0" />
           {product.href ? (
             <StorefrontPhoto
@@ -95,42 +105,40 @@ const ProductCard = ({ product, index, whatsappNumber, imageSizes = "(min-width:
             <img src={images[0]} alt={product.name} loading="lazy" className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05] relative z-10" />
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-foreground/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 z-20" />
-        </div>
+        </DetailsAction>
 
-        <div className="p-3 sm:p-5 flex flex-col gap-1">
-          <h3 className="font-display font-semibold text-xs sm:text-base text-card-foreground line-clamp-1">
-            {product.href ? <a href={product.href} className="hover:underline" onClick={(event) => event.stopPropagation()}>{product.name}</a> : product.name}
+        <div className="flex flex-col gap-1 p-2.5 sm:p-4">
+          <h3 className="card-product-title text-xs font-semibold text-card-foreground sm:text-base">
+            {product.href ? <a href={product.href} className="line-clamp-2 hover:underline">{product.name}</a> : product.name}
           </h3>
           <p className="text-[10px] sm:text-xs text-muted-foreground line-clamp-1">{product.description}</p>
           <p className="text-sm sm:text-lg font-semibold text-muted-foreground mt-1">Rs. {product.price.toLocaleString()}</p>
 
-            <div className="flex gap-2 mt-2">
+          <div className="mt-2 flex gap-2">
             <a
               href={orderLink}
               target="_blank"
               rel="noopener noreferrer"
-              onClick={(e) => e.stopPropagation()}
               className="btn-order flex-1 text-[11px] sm:text-sm !min-h-[36px] sm:!min-h-[40px] !py-1.5 sm:!py-2 !px-3 sm:!px-5 cursor-pointer"
             >
               <MessageCircle size={14} /> Order
             </a>
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                setImgIdx(0);
-                setModalOpen(true);
-              }}
-              className="hidden sm:flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-secondary/80 transition-colors cursor-pointer"
+            <DetailsAction
+              href={product.href}
+              type={product.href ? undefined : "button"}
+              onClick={product.href ? undefined : openPreview}
+              aria-label={`Details for ${product.name}`}
+              className="flex min-w-9 shrink-0 items-center justify-center gap-1.5 px-2 py-2 text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-secondary/80 transition-colors cursor-pointer sm:px-3.5"
               style={{ borderRadius: 12, border: "1px solid hsl(var(--border))" }}
             >
-              <Eye size={14} /> Details
-            </button>
+              <Eye size={14} aria-hidden="true" /> <span className="hidden sm:inline">Details</span>
+            </DetailsAction>
           </div>
         </div>
       </motion.div>
 
       {/* Product Detail Modal using Portal-friendly Dialog */}
-      <Dialog open={modalOpen} onOpenChange={setModalOpen}>
+      {!product.href && <Dialog open={modalOpen} onOpenChange={setModalOpen}>
         <DialogContent className="max-w-md sm:max-w-lg p-0 overflow-hidden border-none bg-transparent shadow-none">
           <motion.div
             initial={{ opacity: 0, scale: 0.96, y: 16 }}
@@ -243,7 +251,7 @@ const ProductCard = ({ product, index, whatsappNumber, imageSizes = "(min-width:
             </div>
           </motion.div>
         </DialogContent>
-      </Dialog>
+      </Dialog>}
     </>
   );
 };

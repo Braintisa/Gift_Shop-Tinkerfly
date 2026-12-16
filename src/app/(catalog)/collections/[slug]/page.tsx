@@ -1,8 +1,9 @@
 import { notFound, permanentRedirect } from "next/navigation";
 import { CatalogIntro, catalogBreadcrumbs, CatalogProductGrid } from "@/components/CatalogPage";
 import { catalogIdFromSlug } from "@/lib/catalog-paths";
-import { collectionGuide } from "@/lib/catalog-copy";
-import { descriptionText, storefrontMetadata } from "@/lib/seo";
+import JsonLd from "@/components/JsonLd";
+import { collectionGuide, collectionSearchMetadata } from "@/lib/catalog-copy";
+import { collectionPageSchema, descriptionText, storefrontMetadata } from "@/lib/seo";
 import { getStoreCatalog } from "@/lib/store-catalog";
 
 type CollectionPageProps = { params: Promise<{ slug: string }> };
@@ -18,9 +19,10 @@ async function findCategory(slug: string) {
 export async function generateMetadata({ params }: CollectionPageProps) {
   const category = await findCategory((await params).slug);
   const intro = `Browse ${category.name.toLowerCase()} from Tinkerfly and order for delivery across Sri Lanka.`;
+  const searchCopy = collectionSearchMetadata(category.name);
   return storefrontMetadata({
-    title: `${category.name} in Sri Lanka`,
-    description: descriptionText(category.description.trim() || collectionGuide(category.name), intro),
+    title: searchCopy?.title ?? `${category.name} in Sri Lanka`,
+    description: descriptionText(searchCopy?.description ?? (category.description.trim() || collectionGuide(category.name)), intro),
     path: category.href,
     image: category.products.find((product) => product.image)?.image,
     imageAlt: category.name,
@@ -33,6 +35,7 @@ export default async function CollectionPage({ params }: CollectionPageProps) {
 
   return (
     <>
+      <JsonLd data={collectionPageSchema(category.href, category.name, category.products)} />
       <CatalogIntro items={[...catalogBreadcrumbs, { name: category.name, path: category.href }]} title={category.name}>
         {category.description && <p className="max-w-2xl text-muted-foreground">{category.description}</p>}
         <p className="mt-3 max-w-2xl text-muted-foreground">Order from Tinkerfly on WhatsApp for bouquet delivery across Sri Lanka.</p>
