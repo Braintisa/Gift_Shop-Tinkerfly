@@ -41,25 +41,26 @@ export function CatalogIntro({ items, title, children }: { items: Breadcrumb[]; 
   );
 }
 
-export function CatalogProductGrid({ products }: { products: Array<Product & { href: string }> }) {
+export function CatalogProductGrid({ products, compact = false }: { products: Array<Product & { href: string }>; compact?: boolean }) {
   return (
-    <ul className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 xl:grid-cols-4">
+    <ul className={compact ? "grid grid-cols-2 gap-3" : "grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 xl:grid-cols-4"}>
       {products.map((product) => (
         <li key={product.id} className="card-product catalog-tile h-full">
           <a href={product.href} className="group flex h-full flex-col">
-            <div className="catalog-tile-photo">
+            <div className="card-product-photo">
               <StorefrontPhoto
                 src={product.image} alt=""
                 loading="lazy" decoding="async" width={480} height={480}
-                sizes="(min-width: 1440px) 330px, (min-width: 1280px) 25vw, (min-width: 768px) 33vw, 50vw"
-                className="aspect-square w-full bg-secondary object-cover"
+                sizes={compact ? "(min-width: 768px) 22vw, 45vw" : "(min-width: 1440px) 330px, (min-width: 1280px) 25vw, (min-width: 768px) 33vw, 50vw"}
+                className={compact ? "aspect-[4/3] w-full bg-secondary object-cover" : "aspect-square w-full bg-secondary object-cover"}
               />
             </div>
-            <div className="flex flex-1 flex-col justify-between gap-2 p-3 sm:p-5">
-              <h3 className="flex items-start justify-between gap-2 font-display font-semibold group-hover:underline">
-                {product.name}<ArrowUpRight size={16} className="catalog-tile-arrow shrink-0" aria-hidden="true" />
-              </h3>
-              <p className="text-sm font-medium text-muted-foreground">{displayPrice(product.price)}</p>
+            <div className="flex flex-1 items-center justify-between gap-2 p-2.5 sm:p-4">
+              <div className="min-w-0">
+                <h3 className="card-product-title text-sm font-semibold group-hover:underline sm:text-base">{product.name}</h3>
+                <p className="mt-2 text-sm font-medium text-muted-foreground">{displayPrice(product.price)}</p>
+              </div>
+              <span className="card-product-arrow" aria-hidden="true"><ArrowUpRight size={16} /></span>
             </div>
           </a>
         </li>

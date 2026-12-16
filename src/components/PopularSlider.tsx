@@ -41,10 +41,10 @@ const PopularSlider = ({ products, whatsappNumber }: PopularSliderProps) => {
           viewport={{ once: true }}
           transition={{ duration: 0.8, ease }}
         >
-          <Carousel opts={{ align: "start", loop: true }} className="w-full">
-            <CarouselContent className="-ml-4">
+          <Carousel opts={{ align: "center", loop: true, breakpoints: { "(min-width: 640px)": { align: "start" } } }} className="w-full">
+            <CarouselContent className="ml-0 sm:-ml-4">
               {items.map((product, i) => (
-                <CarouselItem key={product.id} className="pl-4 basis-[85%] sm:basis-1/2 md:basis-1/3 lg:basis-1/4 xl:basis-1/5">
+                <CarouselItem key={product.id} className="basis-[85%] px-2 sm:basis-1/2 sm:pl-4 sm:pr-0 md:basis-1/3 lg:basis-1/4 xl:basis-1/5">
                   <ProductCard product={product} index={i} whatsappNumber={whatsappNumber} imageSizes="(min-width: 1440px) 275px, (min-width: 1280px) 20vw, (min-width: 1024px) 25vw, (min-width: 768px) 33vw, (min-width: 640px) 50vw, 85vw" />
                 </CarouselItem>
               ))}

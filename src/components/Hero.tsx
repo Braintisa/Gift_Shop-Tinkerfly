@@ -7,7 +7,7 @@ import StorefrontPhoto from "@/components/StorefrontPhoto";
 
 const ease = [0.23, 1, 0.32, 1] as const;
 
-const Hero = ({ optimizeDefaultPhoto = false }: { optimizeDefaultPhoto?: boolean } = {}) => {
+const Hero = ({ optimizeDefaultPhoto = false, collectionsHref = "#collections" }: { optimizeDefaultPhoto?: boolean; collectionsHref?: string } = {}) => {
   const { data: settings } = useSiteSettings();
   const whatsappDirect = settings?.whatsapp_number
     ? `https://wa.me/${settings.whatsapp_number}`
@@ -82,7 +82,7 @@ const Hero = ({ optimizeDefaultPhoto = false }: { optimizeDefaultPhoto?: boolean
               <a href={whatsappDirect} target="_blank" rel="noopener noreferrer" className="btn-order text-base !min-h-[48px] !py-3 !px-8">
                 <MessageCircle size={20} /> Order Now on WhatsApp
               </a>
-              <a href="#collections" className="btn-primary-brand text-base">
+              <a href={collectionsHref} className="btn-primary-brand text-base">
                 <ExternalLink size={18} /> View Collections
               </a>
             </motion.div>
