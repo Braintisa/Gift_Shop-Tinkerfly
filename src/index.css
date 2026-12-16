@@ -58,6 +58,65 @@
   color: hsl(var(--seasonal-ink));
 }
 
+.collection-card.card-product {
+  padding: clamp(0.32rem, 0.8vw, 0.7rem);
+  border-radius: clamp(0.95rem, 1.9vw, 1.55rem);
+  background:
+    radial-gradient(ellipse at 100% 100%, hsl(var(--seasonal-cranberry) / 0.08), transparent 68%),
+    hsl(var(--card));
+  box-shadow: var(--shadow-card), inset 0 1px 0 hsl(0 0% 100% / 0.65);
+}
+
+.collection-card-photo {
+  position: relative;
+  border-radius: clamp(0.7rem, 1.35vw, 1.05rem);
+  box-shadow: 0 1px 0 hsl(var(--brand-gold-muted) / 0.15);
+}
+
+.collection-card-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 1;
+  gap: clamp(0.35rem, 1vw, 0.9rem);
+  padding: clamp(0.85rem, 1.7vw, 1.4rem) clamp(0.4rem, 1.1vw, 0.95rem);
+}
+
+.collection-card-caption h2 {
+  min-width: 0;
+  color: hsl(var(--foreground));
+  font-size: clamp(0.95rem, 1.5vw, 1.4rem);
+  font-weight: 600;
+  line-height: 1.26;
+  text-wrap: balance;
+}
+
+.collection-card-caption h2::before {
+  display: block;
+  width: 1.4rem;
+  height: 1px;
+  margin-bottom: 0.52rem;
+  background: linear-gradient(90deg, hsl(var(--seasonal-cranberry)), hsl(var(--brand-gold-soft)));
+  content: "";
+}
+
+.collection-card-arrow {
+  display: grid;
+  flex: none;
+  width: clamp(1.6rem, 3.1vw, 2.55rem);
+  aspect-ratio: 1;
+  place-items: center;
+  border: 1px solid hsl(var(--seasonal-cranberry) / 0.22);
+  border-radius: 50%;
+  color: hsl(var(--seasonal-ink));
+  background: hsl(var(--seasonal-cranberry) / 0.06);
+}
+
+.collection-card a:is(:hover, :focus-visible) .collection-card-arrow {
+  border-color: hsl(var(--seasonal-cranberry) / 0.38);
+  background: hsl(var(--seasonal-cranberry) / 0.14);
+}
+
 .catalog-bouquet-info,
 .catalog-bouquet-photo {
   border: 1px solid hsl(var(--seasonal-cranberry) / 0.18);
