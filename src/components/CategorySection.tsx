@@ -26,7 +26,7 @@ const CategorySection = ({ category, index, whatsappNumber }: { category: Catego
           <p className="text-muted-foreground max-w-xl mx-auto mt-4">{category.description}</p>
         </motion.div>
 
-        <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-5 lg:gap-7">
+        <div className="grid auto-rows-fr grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-5 lg:gap-7">
           {category.products.map((product, i) => (
             <ProductCard key={product.id} product={product} index={i} whatsappNumber={whatsappNumber} />
           ))}

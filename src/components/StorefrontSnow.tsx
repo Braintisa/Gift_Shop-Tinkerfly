@@ -5,14 +5,24 @@ const CURSOR_RADIUS = 130;
 const EDGE = 18;
 const snowPreferenceKey = "tinkerfly-snow";
 const random = (min: number, max: number) => min + Math.random() * (max - min);
+const accents = ["star", "bauble", "tree", "santaHat"] as const;
+type ParticleKind = "snow" | (typeof accents)[number];
+const snowColors = {
+  white: { frost: "#ffffff", edge: "rgba(65, 88, 107, 0.53)" },
+  blue: { frost: "#dcecf8", edge: "rgba(76, 122, 158, 0.66)" },
+  rose: { frost: "#f5dce2", edge: "rgba(156, 89, 111, 0.61)" },
+};
 
-function createFlake(width: number, y: number) {
+function createFlake(width: number, y: number, kind: ParticleKind = "snow") {
   const depth = Math.random();
+  const tint = Math.random();
   return {
+    kind,
+    color: tint < 0.09 ? snowColors.rose : tint < 0.28 ? snowColors.blue : snowColors.white,
     x: random(0, width),
     y,
-    size: 1.3 + depth ** 2 * 7,
-    speed: 22 + depth * 46,
+    size: kind === "snow" ? 1.3 + depth ** 2 * 7 : random(5, 8),
+    speed: kind === "snow" ? 22 + depth * 46 : random(21, 35),
     drift: random(9, 29),
     phase: random(0, Math.PI * 2),
     angle: random(0, Math.PI * 2),
@@ -24,6 +34,83 @@ function createFlake(width: number, y: number) {
 
 type Flake = ReturnType<typeof createFlake>;
 
+function drawAccent(ctx: CanvasRenderingContext2D, { kind, size, angle }: Flake) {
+  ctx.rotate(Math.sin(angle) * 0.55);
+  ctx.lineWidth = 0.8;
+  ctx.lineJoin = "round";
+  ctx.shadowColor = "rgba(101, 69, 31, 0.22)";
+  ctx.shadowBlur = 4;
+
+  if (kind === "star") {
+    for (let point = 0; point < 10; point++) {
+      const direction = point * Math.PI / 5 - Math.PI / 2;
+      const radius = point % 2 ? size * 0.42 : size;
+      ctx.lineTo(Math.cos(direction) * radius, Math.sin(direction) * radius);
+    }
+    ctx.closePath();
+    ctx.fillStyle = "#f3d58a";
+    ctx.strokeStyle = "#af863c";
+  } else if (kind === "bauble") {
+    ctx.arc(0, size * 0.12, size * 0.67, 0, Math.PI * 2);
+    ctx.fillStyle = "#b84758";
+    ctx.strokeStyle = "#8c3241";
+  } else if (kind === "santaHat") {
+    ctx.moveTo(-size * 0.72, size * 0.32);
+    ctx.quadraticCurveTo(-size * 0.48, -size * 0.85, size * 0.16, -size * 0.8);
+    ctx.quadraticCurveTo(size * 0.58, -size * 0.78, size * 0.73, -size * 0.19);
+    ctx.lineTo(size * 0.34, -size * 0.28);
+    ctx.lineTo(size * 0.55, size * 0.32);
+    ctx.closePath();
+    ctx.fillStyle = "#ba4256";
+    ctx.strokeStyle = "#8c3241";
+  } else {
+    ctx.moveTo(0, -size);
+    ctx.lineTo(size * 0.58, -size * 0.03);
+    ctx.lineTo(size * 0.27, -size * 0.03);
+    ctx.lineTo(size * 0.76, size * 0.74);
+    ctx.lineTo(-size * 0.76, size * 0.74);
+    ctx.lineTo(-size * 0.27, -size * 0.03);
+    ctx.lineTo(-size * 0.58, -size * 0.03);
+    ctx.closePath();
+    ctx.fillStyle = "#6e9a7b";
+    ctx.strokeStyle = "#416d51";
+  }
+  ctx.fill();
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+
+  if (kind === "bauble") {
+    ctx.fillStyle = "#f3d58a";
+    ctx.fillRect(-size * 0.23, -size * 0.81, size * 0.46, size * 0.34);
+    ctx.beginPath();
+    ctx.arc(-size * 0.23, -size * 0.09, size * 0.12, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (kind === "tree") {
+    ctx.fillStyle = "#f8dc93";
+    ctx.beginPath();
+    ctx.arc(0, -size, size * 0.16, 0, Math.PI * 2);
+    ctx.moveTo(-size * 0.08, size * 0.15);
+    ctx.arc(-size * 0.2, size * 0.15, size * 0.12, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#b84758";
+    ctx.beginPath();
+    ctx.arc(size * 0.25, size * 0.43, size * 0.14, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (kind === "santaHat") {
+    ctx.strokeStyle = "#fff4e0";
+    ctx.lineWidth = size * 0.35;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(-size * 0.69, size * 0.35);
+    ctx.lineTo(size * 0.55, size * 0.35);
+    ctx.stroke();
+    ctx.fillStyle = "#fff4e0";
+    ctx.beginPath();
+    ctx.arc(size * 0.73, -size * 0.2, size * 0.23, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
 function drawFlake(ctx: CanvasRenderingContext2D, flake: Flake) {
   const { x, y, size, phase, angle } = flake;
   ctx.save();
@@ -31,12 +118,14 @@ function drawFlake(ctx: CanvasRenderingContext2D, flake: Flake) {
   ctx.globalAlpha = 0.68 + Math.sin(phase * 1.8) * 0.18;
   ctx.beginPath();
 
-  if (size < 3.2) {
+  if (flake.kind !== "snow") {
+    drawAccent(ctx, flake);
+  } else if (size < 3.2) {
     ctx.arc(0, 0, size, 0, Math.PI * 2);
-    ctx.strokeStyle = "rgba(62, 83, 95, 0.45)";
-    ctx.lineWidth = 0.85;
+    ctx.strokeStyle = flake.color.edge;
+    ctx.lineWidth = 1;
     ctx.stroke();
-    ctx.fillStyle = "#fff";
+    ctx.fillStyle = flake.color.frost;
     ctx.fill();
   } else {
     ctx.rotate(angle);
@@ -51,10 +140,10 @@ function drawFlake(ctx: CanvasRenderingContext2D, flake: Flake) {
     }
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
-    ctx.strokeStyle = "rgba(61, 82, 98, 0.38)";
+    ctx.strokeStyle = flake.color.edge;
     ctx.lineWidth = 2.3;
     ctx.stroke();
-    ctx.strokeStyle = "#fff";
+    ctx.strokeStyle = flake.color.frost;
     ctx.lineWidth = 1.15;
     ctx.stroke();
   }
@@ -94,8 +183,13 @@ export default function StorefrontSnow() {
       canvas.width = Math.round(width * density);
       canvas.height = Math.round(height * density);
       ctx.setTransform(density, 0, 0, density, 0, 0);
-      const count = Math.max(24, Math.min(78, Math.round(width * height / 22000)));
+      const count = Math.max(34, Math.min(96, Math.round(width * height / 17500)));
       flakes = Array.from({ length: count }, () => createFlake(width, random(0, height)));
+      const decorations = Math.max(4, Math.min(6, Math.round(count / 16)));
+      for (let index = 0; index < decorations; index++) {
+        const y = (index + random(0.15, 0.85)) * height / decorations;
+        flakes.push(createFlake(width, y, accents[index % accents.length]));
+      }
     };
 
     const moveCursor = (event: PointerEvent) => {
@@ -136,7 +230,7 @@ export default function StorefrontSnow() {
         if (flake.x < -EDGE) flake.x = width + EDGE;
         if (flake.x > width + EDGE) flake.x = -EDGE;
         if (flake.y > height + EDGE || flake.y < -EDGE * 3) {
-          Object.assign(flake, createFlake(width, -EDGE));
+          Object.assign(flake, createFlake(width, -EDGE, flake.kind));
         }
 
         drawFlake(ctx, flake);
