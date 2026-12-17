@@ -83,7 +83,7 @@ const ProductCard = ({ product, index, whatsappNumber, imageSizes = "(min-width:
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, margin: "-60px" }}
         transition={{ duration: 0.6, delay: index * 0.08, ease }}
-        className="card-product group relative"
+        className="card-product group relative flex h-full flex-col"
       >
         {product.badge && <span className={`pointer-events-none ${badgeClass[product.badge]}`}>{product.badge}</span>}
 
@@ -92,7 +92,7 @@ const ProductCard = ({ product, index, whatsappNumber, imageSizes = "(min-width:
           type={product.href ? undefined : "button"}
           onClick={product.href ? undefined : openPreview}
           aria-label={`View ${product.name}`}
-          className="card-product-photo block aspect-[4/5] w-full focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2"
+          className="card-product-photo block aspect-[4/5] w-full shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2"
         >
           <div className="absolute inset-0 bg-gradient-to-br from-brand-mint-light/20 via-background/60 to-brand-gold-light/20 z-0" />
           {product.href ? (
@@ -107,12 +107,12 @@ const ProductCard = ({ product, index, whatsappNumber, imageSizes = "(min-width:
           <div className="absolute inset-0 bg-gradient-to-t from-foreground/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 z-20" />
         </DetailsAction>
 
-        <div className="flex flex-col gap-1 p-2.5 sm:p-4">
+        <div className="flex flex-1 flex-col gap-1 p-2.5 sm:p-4">
           <h3 className="card-product-title text-xs font-semibold text-card-foreground sm:text-base">
             {product.href ? <a href={product.href} className="line-clamp-2 hover:underline">{product.name}</a> : product.name}
           </h3>
           <p className="text-[10px] sm:text-xs text-muted-foreground line-clamp-1">{product.description}</p>
-          <p className="text-sm sm:text-lg font-semibold text-muted-foreground mt-1">Rs. {product.price.toLocaleString()}</p>
+          <p className="bouquet-price mt-auto pt-1 text-base sm:text-xl">Rs. {product.price.toLocaleString()}</p>
 
           <div className="mt-2 flex gap-2">
             <a
@@ -238,7 +238,7 @@ const ProductCard = ({ product, index, whatsappNumber, imageSizes = "(min-width:
               <p className="text-muted-foreground text-sm leading-relaxed mb-4">{product.description}</p>
 
               <div className="flex items-center justify-between gap-4">
-                <p className="text-xl sm:text-2xl font-semibold text-muted-foreground">Rs. {product.price.toLocaleString()}</p>
+                <p className="bouquet-price text-xl sm:text-2xl">Rs. {product.price.toLocaleString()}</p>
                 <a
                   href={orderLink}
                   target="_blank"

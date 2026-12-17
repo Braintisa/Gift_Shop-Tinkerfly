@@ -58,6 +58,44 @@
   box-shadow: 0 1px 0 hsl(var(--brand-gold-muted) / 0.15);
 }
 
+.bouquet-peek > div:first-child {
+  mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+}
+
+.bouquet-peek .bouquet-peek-slide {
+  flex-basis: 76%;
+}
+
+@media (min-width: 768px) {
+  .bouquet-peek-medium > div:first-child,
+  .bouquet-peek-wide > div:first-child {
+    mask-image: linear-gradient(to right, transparent, black 5%, black 95%, transparent);
+  }
+
+  .bouquet-peek-medium .bouquet-peek-slide,
+  .bouquet-peek-wide .bouquet-peek-slide {
+    flex-basis: 29%;
+  }
+}
+
+@media (min-width: 1280px) {
+  .bouquet-peek-wide .bouquet-peek-slide {
+    flex-basis: 18%;
+  }
+}
+
+.bouquet-price {
+  color: hsl(var(--seasonal-ink, var(--foreground)));
+  font-family: "Playfair Display", Georgia, serif;
+  font-weight: 600;
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: 0.015em;
+}
+
+.bouquet-related {
+  border-color: var(--storefront-item-border);
+}
+
 .collection-card-caption {
   display: flex;
   align-items: center;
@@ -121,8 +159,18 @@
   display: block;
   overflow: hidden;
   width: 100%;
+  aspect-ratio: 5 / 6;
   border-radius: 0.9rem;
   cursor: zoom-in;
+}
+
+.bouquet-gallery-trigger:focus {
+  outline: none;
+}
+
+.bouquet-gallery-trigger:focus-visible {
+  outline: 2px solid hsl(var(--seasonal-ink));
+  outline-offset: 3px;
 }
 
 .bouquet-gallery-image {
@@ -132,7 +180,14 @@
   aspect-ratio: 5 / 6;
   border-radius: 0.9rem;
   background: hsl(var(--background));
-  object-fit: contain;
+  object-fit: cover;
+  object-position: center;
+}
+
+.bouquet-gallery-trigger .bouquet-gallery-image {
+  position: absolute;
+  inset: 0;
+  height: 100%;
 }
 
 .bouquet-gallery-zoom,
@@ -170,12 +225,72 @@
   border-radius: 0.35rem;
 }
 
+.bouquet-lightbox[role="dialog"] {
+  max-height: 94dvh;
+  overflow-y: auto;
+  border-color: hsl(var(--seasonal-cranberry) / 0.28);
+  border-radius: 1.5rem;
+  background: linear-gradient(145deg, hsl(var(--card)), hsl(var(--seasonal-cranberry) / 0.06)), hsl(var(--background));
+  box-shadow: 0 28px 80px hsl(350 35% 9% / 0.42), inset 0 0 0 1px hsl(var(--card));
+}
+
+.bouquet-lightbox[role="dialog"] > button {
+  display: grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  place-items: center;
+  border: 1px solid hsl(var(--seasonal-cranberry) / 0.22);
+  border-radius: 50%;
+  background: hsl(var(--card));
+}
+
+.bouquet-lightbox-mat {
+  padding: clamp(0.35rem, 1vw, 0.75rem);
+  border: 1px solid hsl(var(--seasonal-cranberry) / 0.22);
+  border-radius: 1.15rem;
+  background: hsl(var(--card));
+}
+
 .bouquet-lightbox-viewport {
-  height: min(66dvh, 45rem);
-  overflow: auto;
-  overscroll-behavior: contain;
+  position: relative;
+  height: min(66dvh, 43rem);
+  overflow: hidden;
+  isolation: isolate;
   border-radius: 0.75rem;
   background: hsl(var(--muted));
+  touch-action: none;
+  user-select: none;
+  cursor: zoom-in;
+}
+
+.bouquet-lightbox-viewport[data-zoomed="true"] {
+  cursor: grab;
+}
+
+.bouquet-lightbox-viewport[data-zoomed="true"]:active {
+  cursor: grabbing;
+}
+
+.bouquet-lightbox-backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(24px) brightness(0.83) saturate(0.85);
+  transform: scale(1.14);
+}
+
+.bouquet-lightbox-toolbar {
+  display: flex;
+  width: fit-content;
+  justify-self: center;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem;
+  border: 1px solid hsl(var(--seasonal-cranberry) / 0.15);
+  border-radius: 999px;
+  background: hsl(var(--card));
 }
 
 .bouquet-zoom-control:disabled {
@@ -204,12 +319,62 @@
     hsl(var(--card) / 0.78);
 }
 
+.bouquet-order-guide {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: clamp(0.65rem, 1.25vw, 1rem);
+  padding-block: clamp(1rem, 2vw, 1.65rem);
+  background:
+    radial-gradient(ellipse at 94% 5%, hsl(var(--seasonal-cranberry) / 0.1), transparent 68%),
+    radial-gradient(ellipse at 0% 100%, hsl(var(--brand-gold-soft) / 0.12), transparent 65%),
+    hsl(var(--card));
+}
+
+.bouquet-order-steps {
+  display: grid;
+  flex: 1;
+  gap: 0.5rem;
+}
+
+.bouquet-order-steps li {
+  padding: 0.5rem 0.65rem;
+  border: 1px solid hsl(var(--seasonal-cranberry) / 0.13);
+  border-radius: 0.85rem;
+  background: hsl(var(--background) / 0.55);
+}
+
+.bouquet-order-steps li + li::before {
+  position: absolute;
+  bottom: 100%;
+  left: 1.65rem;
+  width: 1px;
+  height: calc(0.5rem + 2px);
+  background: hsl(var(--seasonal-cranberry) / 0.23);
+  content: "";
+}
+
+.bouquet-order-icon {
+  display: grid;
+  flex: 0 0 2rem;
+  height: 2rem;
+  place-items: center;
+  border: 1px solid hsl(var(--seasonal-cranberry) / 0.23);
+  border-radius: 50%;
+  background: hsl(var(--card));
+  color: hsl(var(--seasonal-ink, var(--foreground)));
+}
+
+.bouquet-order-link {
+  color: hsl(var(--seasonal-ink, var(--foreground)));
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .catalog-tile .card-product-photo > * {
     transition: transform 420ms ease;
   }
 
-  .catalog-tile:is(:hover, :focus-within) .card-product-photo > * {
+  .catalog-tile:is(:hover, :focus-within) .card-product-photo > :not(.object-contain) {
     transform: scale(1.035);
   }
 }
